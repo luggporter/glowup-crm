@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# 역피라미드 ② 커밋 전 그물 — "완벽한 것만 커밋". 하나라도 실패하면 커밋 차단.
+# 활성화: pnpm install 시 package.json 의 "prepare" 가 git config core.hooksPath .githooks 를 설정.
+# (lint-staged/husky 의존성 없이 .githooks + core.hooksPath 로 구현 — bots 방식)
+# 우회(--no-verify) 금지. 걸리면 고쳐서 다시 커밋한다. (CI 는 push 후 서버 측 백업 그물)
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# 1) 타입 전체 (워크스페이스 tsc --noEmit)
+echo "▶ type-check"
+pnpm -r exec tsc --noEmit || { echo "❌ 타입 에러 — 고치고 다시 커밋"; exit 1; }
+
+# 2) lint (api eslint + admin next lint, --fix 없이)
+echo "▶ lint (api + admin)"
+pnpm --filter @glowup/api exec eslint "src/**/*.ts" "test/**/*.ts" || { echo "❌ api lint 에러 — 고치고 다시 커밋"; exit 1; }
+pnpm --filter @glowup/admin run lint || { echo "❌ admin lint 에러 — 고치고 다시 커밋"; exit 1; }
+
+# 3) 아키텍처 경계
+echo "▶ arch"
+bash scripts/lint-arch.sh || exit 1
+
+# 4) 시크릿 스캔 (gitleaks 있으면 staged diff 차단, 없으면 경고 — CI 가 최종)
+if command -v gitleaks >/dev/null 2>&1; then
+  echo "▶ gitleaks (staged)"
+  gitleaks git --staged --redact --no-banner --exit-code 1 || { echo "❌ 시크릿이 staged 됐습니다. 제거하고 키 재발급"; exit 1; }
+else
+  echo "⚠️  gitleaks 미설치 — 로컬 시크릿 스캔 생략(CI 가 막음)"
+fi
+
+echo "✅ pre-commit 통과"
