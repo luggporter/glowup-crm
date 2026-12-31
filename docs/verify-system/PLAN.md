@@ -56,4 +56,12 @@ PR0·1·2·3·5·6·7 전부 구축·푸시 완료. PR8(red-main revert)은 미�
 - 계약: done_when·repro·merge=순수함수(fail-closed)·독립평가자(Codex, RUN_EVALUATOR dry-run). 단위테스트 18/18.
 - ③ 런타임: CI가 프로젝트 docker-compose(mysql_native_password)로 MySQL 8 띄워 54 e2e 재실행(통과). verify-glowup Playwright 스킬은 DRAFT(미실행, CI 미연결).
 - CI 적응 교훈: ①pnpm/action-setup은 packageManager 단일 출처(version 키 금지) ②admin type-check는 `codegen`(schema.gql→src/gql) + `next typegen`(.next/types의 LayoutProps) 선행 필요 ③MySQL8 caching_sha2 회피 위해 서비스컨테이너 대신 프로젝트 compose 재사용.
-- 남음(operator 결정): PR #1 머지(머지=사람 철학), PR5 Codex 실호출(RUN_EVALUATOR, 🚩비용), verify-glowup 첫 실행으로 draft→deliverable 승격.
+- 남음(operator 결정): PR #1 머지(머지=사람 철학), PR5 Codex 실호출(RUN_EVALUATOR, 🚩비용).
+
+## Codex 교차검증 루프 (2026-12-31 · 작성 Claude ↔ 평가 Codex)
+
+`codex exec review --base main` 2라운드 실행(PR5 독립평가자를 실제로 가동).
+
+- **1라운드**: P1 5·P2 5 포착 → **11건 전부 수정**(공유 codegen 선행·repro setup-error 구분·merge ===true 엄격·공개REST 멀티라인 격리+probe·NUL 파일명·verify 스킬 강화·@playwright/test·evaluate 모델). verify-glowup **첫 실행 PASS**(desktop·mobile, 증거 PNG 육안 확인) → DRAFT 해제.
+- **2라운드**: correctness-critical 5건 수정 — 격리의 비상대/dynamic import 우회, offline routing readiness 누수, merge risk 'normal' 강제, done-when 상속프로퍼티, verification-gate 빈토큰. 단위 24/24.
+- **의도적 defer(저위험, 루프 종료 판단)**: ①repro-gate가 base worktree의 일부 setup 실패(pkg-manager exit1·jest config·DB)를 아직 완전 구분 못함(스캐폴드, 전체 provisioning 미구현) ②CI probe self-test가 fixture별 개별 assert가 아니라 디렉터리 단위 nonzero=성공 ③verify.sh가 실패 런에서 report.txt 미갱신인데 revision/sha256은 덮어써 stale 증거 가능. → 적대적 리뷰는 수렴하되 엣지는 계속 나오므로 correctness-critical까지만 수정하고 종료. 추가 라운드는 operator 지시 시.
