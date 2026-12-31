@@ -46,3 +46,14 @@ PR0 스캐폴드 ──┬─→ PR1 verify 스킬 ──┬─→ PR2 CI
 - 머지=순수함수는 "hold만" — AI가 스스로 승인 못 함. 자동 revert(PR8)는 미채택.
 - 실행 못 한 verify 스킬은 "초안"으로 정직하게 표기(첫 실행이 deliverable로 승격).
 - `.har`·`.env` 등 시크릿 포함 가능 자산은 커밋 금지(gitignore + gitleaks).
+
+## 완료 현황 (2026-12-31)
+
+PR0·1·2·3·5·6·7 전부 구축·푸시 완료. PR8(red-main revert)은 미채택.
+
+- 통합 브랜치 `verify-system` → `main` **PR #1**(github.com/luggporter/glowup-crm/pull/1), **CI green**(quality + verify 둘 다 pass), MERGEABLE.
+- ② 정적: gate.sh·pre-commit/commit-msg 훅·lint-arch(공개REST격리 + NEXT_PUBLIC_ 비밀)·probe 자가검증·gitleaks.
+- 계약: done_when·repro·merge=순수함수(fail-closed)·독립평가자(Codex, RUN_EVALUATOR dry-run). 단위테스트 18/18.
+- ③ 런타임: CI가 프로젝트 docker-compose(mysql_native_password)로 MySQL 8 띄워 54 e2e 재실행(통과). verify-glowup Playwright 스킬은 DRAFT(미실행, CI 미연결).
+- CI 적응 교훈: ①pnpm/action-setup은 packageManager 단일 출처(version 키 금지) ②admin type-check는 `codegen`(schema.gql→src/gql) + `next typegen`(.next/types의 LayoutProps) 선행 필요 ③MySQL8 caching_sha2 회피 위해 서비스컨테이너 대신 프로젝트 compose 재사용.
+- 남음(operator 결정): PR #1 머지(머지=사람 철학), PR5 Codex 실호출(RUN_EVALUATOR, 🚩비용), verify-glowup 첫 실행으로 draft→deliverable 승격.
