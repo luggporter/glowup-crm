@@ -23,8 +23,10 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Codegen (admin — 커밋된 schema.gql 에서 src/gql 생성)
-        run: pnpm --filter @glowup/admin codegen
+      - name: Codegen (admin gql src/gql + Next 라우트 타입 .next/types)
+        run: |
+          pnpm --filter @glowup/admin codegen
+          pnpm --filter @glowup/admin exec next typegen
       - name: Type check
         run: pnpm run type-check
       - name: Lint
