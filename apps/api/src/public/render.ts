@@ -54,7 +54,6 @@ export function buildFormPage(
   },
   nonce: string,
 ): string {
-  const slug = escapeHtml(data.slug);
   const title = escapeHtml(data.campaignName);
   const rows = data.fields.map(fieldRow).join('\n');
   const srcdoc = escapeAttr(data.safeHtml);
