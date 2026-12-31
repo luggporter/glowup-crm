@@ -1,0 +1,25 @@
+mutation Login($input: LoginInput!) {
+  login(input: $input) {
+    id
+    email
+  }
+}
+
+mutation Register($input: RegisterInput!) {
+  register(input: $input) {
+    id
+    email
+  }
+}
+
+mutation Logout {
+  logout
+}
+
+query Me {
+  me {
+    id
+    email
+    createdAt
+  }
+}

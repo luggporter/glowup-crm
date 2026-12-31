@@ -1,0 +1,18 @@
+query Templates {
+  templates {
+    id
+    name
+    rawHtml
+    safeHtml
+    createdAt
+  }
+}
+
+mutation CreateTemplate($input: CreateTemplateInput!) {
+  createTemplate(input: $input) {
+    id
+    name
+    safeHtml
+    createdAt
+  }
+}

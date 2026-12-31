@@ -1,0 +1,36 @@
+query Form($campaignId: ID!) {
+  form(campaignId: $campaignId) {
+    id
+    campaignId
+    publicSlug
+    fields {
+      key
+      label
+      type
+      required
+    }
+    createdAt
+  }
+}
+
+query ExtractFormFields($rawHtml: String!) {
+  extractFormFields(rawHtml: $rawHtml) {
+    key
+    label
+    type
+    required
+  }
+}
+
+mutation CreateForm($input: CreateFormInput!) {
+  createForm(input: $input) {
+    id
+    publicSlug
+    fields {
+      key
+      label
+      type
+      required
+    }
+  }
+}

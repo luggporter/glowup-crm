@@ -1,0 +1,13 @@
+process.env.DATABASE_HOST = process.env.DATABASE_HOST ?? '127.0.0.1';
+process.env.DATABASE_PORT = process.env.TEST_DATABASE_PORT ?? '3308';
+process.env.DATABASE_USER = process.env.DATABASE_USER ?? 'glowup';
+process.env.DATABASE_PASSWORD = process.env.DATABASE_PASSWORD ?? 'glowup_pw';
+process.env.DATABASE_NAME = process.env.TEST_DATABASE_NAME ?? 'glowup_crm_test';
+process.env.DATABASE_SYNCHRONIZE = 'true';
+process.env.DATABASE_DROP_SCHEMA = 'true';
+process.env.JWT_SECRET = 'test-secret-key-for-e2e-only';
+process.env.JWT_EXPIRES_IN = '7d';
+process.env.API_ORIGIN = 'http://localhost:4000';
+process.env.ADMIN_ORIGIN = 'http://localhost:3000';
+process.env.COOKIE_SECURE = 'false';
+process.env.IP_HASH_SALT = 'test-salt';

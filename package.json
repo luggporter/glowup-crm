@@ -1,0 +1,19 @@
+{
+  "name": "glowup-crm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "리드마그넷 CRM 운영 시스템 (글로우업리즈 과제) — NestJS + TypeORM + MySQL + GraphQL/REST + Next.js 모노레포",
+  "packageManager": "pnpm@10.33.2",
+  "scripts": {
+    "db:up": "docker compose up -d db db-test",
+    "db:down": "docker compose down",
+    "migrate": "pnpm --filter @glowup/api migration:run",
+    "dev:api": "pnpm --filter @glowup/api start:dev",
+    "dev:admin": "pnpm --filter @glowup/admin dev",
+    "build": "pnpm -r run build",
+    "test": "pnpm --filter @glowup/api test:e2e"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.2"
+  }
+}

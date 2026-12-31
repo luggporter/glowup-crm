@@ -1,0 +1,53 @@
+query Campaigns {
+  campaigns {
+    id
+    name
+    status
+    templateId
+    isFavorite
+    createdAt
+  }
+}
+
+query Campaign($id: ID!) {
+  campaign(id: $id) {
+    id
+    name
+    status
+    templateId
+    isFavorite
+    createdAt
+  }
+}
+
+mutation CreateCampaign($input: CreateCampaignInput!) {
+  createCampaign(input: $input) {
+    id
+    name
+    status
+    templateId
+    isFavorite
+    createdAt
+  }
+}
+
+mutation UpdateCampaignStatus($input: UpdateCampaignStatusInput!) {
+  updateCampaignStatus(input: $input) {
+    id
+    status
+  }
+}
+
+mutation SetCampaignTemplate($input: SetCampaignTemplateInput!) {
+  setCampaignTemplate(input: $input) {
+    id
+    templateId
+  }
+}
+
+mutation ToggleCampaignFavorite($campaignId: ID!) {
+  toggleCampaignFavorite(campaignId: $campaignId) {
+    id
+    isFavorite
+  }
+}

@@ -1,0 +1,16 @@
+query CampaignStats($campaignId: ID!) {
+  campaignStats(campaignId: $campaignId) {
+    campaignId
+    visits
+    visitors
+    submissions
+    conversionRate
+    byChannel {
+      channel
+      visits
+      visitors
+      submissions
+      conversionRate
+    }
+  }
+}

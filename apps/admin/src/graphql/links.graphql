@@ -1,0 +1,21 @@
+query Links($campaignId: ID!) {
+  links(campaignId: $campaignId) {
+    id
+    channel
+    token
+    url
+    creatorId
+    creatorName
+  }
+}
+
+mutation GenerateLinks($campaignId: ID!) {
+  generateLinks(campaignId: $campaignId) {
+    id
+    channel
+    token
+    url
+    creatorId
+    creatorName
+  }
+}

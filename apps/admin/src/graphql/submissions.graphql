@@ -1,0 +1,25 @@
+query Submissions($campaignId: ID!) {
+  submissions(campaignId: $campaignId) {
+    id
+    channel
+    visitorId
+    email
+    name
+    phone
+    createdAt
+  }
+}
+
+query LeadContact($submissionId: ID!) {
+  leadContact(submissionId: $submissionId) {
+    id
+    email
+    name
+    phone
+    payloadJson
+  }
+}
+
+query ExportLeadsCsv($campaignId: ID!) {
+  exportLeadsCsv(campaignId: $campaignId)
+}

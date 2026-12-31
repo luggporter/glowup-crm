@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+out/
+*.log
+coverage/
+.env
+.env.local
+.DS_Store
+
+.bkit/
+.vscode/
+
+apps/api/src/schema.gql
+apps/admin/src/gql/

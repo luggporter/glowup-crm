@@ -1,0 +1,10 @@
+query AuditLogs {
+  auditLogs {
+    id
+    action
+    targetType
+    targetId
+    metaJson
+    createdAt
+  }
+}

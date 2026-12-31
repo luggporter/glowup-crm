@@ -1,0 +1,45 @@
+query Creators {
+  creators {
+    id
+    name
+    createdAt
+  }
+}
+
+query CreatorStats($campaignId: ID!) {
+  creatorStats(campaignId: $campaignId) {
+    creatorId
+    creatorName
+    visits
+    visitors
+    submissions
+    conversionRate
+  }
+}
+
+mutation CreateCreator($input: CreateCreatorInput!) {
+  createCreator(input: $input) {
+    id
+    name
+    createdAt
+  }
+}
+
+mutation CreateCreatorLink($input: CreateCreatorLinkInput!) {
+  createCreatorLink(input: $input) {
+    id
+    channel
+    token
+    url
+    creatorId
+    creatorName
+  }
+}
+
+mutation UpdateCreator($input: UpdateCreatorInput!) {
+  updateCreator(input: $input) { id name createdAt }
+}
+
+mutation DeleteCreator($id: ID!) {
+  deleteCreator(id: $id)
+}
