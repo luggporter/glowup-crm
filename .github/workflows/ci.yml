@@ -2,6 +2,7 @@ name: CI (verification system)
 
 # 역피라미드 ②③ 품질 게이트. 통합 브랜치 develop push + 모든 PR 에서 돈다(main 직접 push 아님).
 # 흐름: feature → develop(PR·CI) → main 은 사람이 머지. 로컬 pre-commit·gate.sh 가 1차, 이게 서버 측 백업 그물.
+# 4개 체크로 분리: 정적 검사 · 단위 테스트 · 격리 통합(e2e) · verify 스킬(브라우저 스모크).
 on:
   pull_request:
   push:
@@ -11,8 +12,9 @@ permissions:
   contents: read
 
 jobs:
-  # ② 정적분석 + 단위테스트(머지판정·계약·트레일러 게이트) + probe 자가검증
-  quality:
+  # ② 정적분석 + probe 자가검증 + 시크릿 스캔
+  static:
+    name: 정적 검사 (type-check·arch·probe·lint·gitleaks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,17 +37,27 @@ jobs:
         run: |
           node scripts/check-public-rest-isolation.mjs scripts/check-public-rest-isolation-probes && { echo "public-isolation probe 가 위반을 못 잡음"; exit 1; } || echo "public-isolation probe OK (위반 포착)"
           node scripts/check-no-public-secrets.mjs scripts/check-no-public-secrets-probes && { echo "no-public-secrets probe 가 위반을 못 잡음"; exit 1; } || echo "no-public-secrets probe OK (위반 포착)"
-      - name: Unit tests (verification-gate · done-when · merge-decision · evaluate)
-        run: node --test scripts/*.test.mjs
       - name: gitleaks (secret scan)
         run: |
           curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz -o /tmp/gl.tgz
           tar -xzf /tmp/gl.tgz -C /tmp gitleaks
           /tmp/gitleaks dir . -c .gitleaks.toml --redact --no-banner --exit-code 1
 
-  # ③ 검증 — 실제 MySQL 8 에 54개 e2e(@glowup/api). glowup 의 강한 ③.
-  # 참고: verify-glowup 의 Playwright 스모크는 아직 DRAFT(미실행)이라 CI 에 안 엮는다. 첫 실행 후 별도 PR 로.
-  verify:
+  # ② 계약 단위테스트(머지판정·완료계약·트레일러·독립평가자) — 순수 JS, deps 불필요
+  unit:
+    name: 단위 테스트 (계약)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Unit tests (verification-gate · done-when · merge-decision · evaluate)
+        run: node --test scripts/*.test.mjs
+
+  # ③ 격리 통합 — 실제 MySQL 8 에 54개 e2e(@glowup/api). 프로젝트 docker-compose(로컬과 동일 auth).
+  e2e:
+    name: 격리 통합 (실 MySQL · 54 e2e)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -56,9 +68,36 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
-      # 서비스 컨테이너 대신 프로젝트 docker-compose 사용 — 로컬과 동일 auth(mysql_native_password)·포트·계정.
-      # setup-env.ts 기본값(3308·glowup_crm_test·glowup/glowup_pw)이 compose 와 일치해 추가 env 불필요.
       - name: DB 기동 + health 대기 (db-test)
         run: docker compose up -d --wait db-test
       - name: e2e (@glowup/api, 실제 MySQL)
         run: pnpm --filter @glowup/api test:e2e
+
+  # ③ verify 스킬 — 관리자 로그인 화면을 오프라인 격리 환경에서 실제 Chromium 으로 띄워 렌더 증명 + 증거 보존
+  smoke:
+    name: verify 스킬 (오프라인 브라우저 스모크 + 증거)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Codegen (admin build 전제)
+        run: pnpm run codegen:all
+      - name: Chromium 설치
+        run: pnpm --filter @glowup/admin exec playwright install --with-deps chromium
+      - name: verify-glowup 스모크 (오프라인 login 렌더)
+        run: bash .claude/skills/verify-glowup/verify.sh
+      - name: 증거 업로드 (.verify-out)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-out
+          path: .verify-out
+          include-hidden-files: true # dot-디렉터리 → v4 기본 제외. 포함해야 PNG·로그 업로드됨
+          if-no-files-found: error # 증거 0 = 스모크 PASS 인데 증거 없음(이상) → 실패
+          retention-days: 14
