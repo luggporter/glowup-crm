@@ -1,0 +1,87 @@
+name: CI (verification system)
+
+# 역피라미드 ②③ 품질 게이트. 통합 브랜치 verify-system 에서만 돈다(develop/main 아님).
+# 로컬 pre-commit·gate.sh 가 1차, 이게 서버 측 우회 불가 백업 그물.
+on:
+  pull_request:
+  push:
+    branches: [verify-system]
+
+permissions:
+  contents: read
+
+jobs:
+  # ② 정적분석 + 단위테스트(머지판정·계약·트레일러 게이트) + probe 자가검증
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10 # package.json 의 packageManager pnpm@10.33.2 와 동일 major
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm run type-check
+      - name: Lint
+        run: pnpm run lint:check
+      - name: Arch boundary (lint:arch)
+        run: pnpm run lint:arch
+      - name: Probe self-test (검사기를 검사 — 심은 위반을 못 잡으면 실패)
+        run: |
+          node scripts/check-public-rest-isolation.mjs scripts/check-public-rest-isolation-probes && { echo "public-isolation probe 가 위반을 못 잡음"; exit 1; } || echo "public-isolation probe OK (위반 포착)"
+          node scripts/check-no-public-secrets.mjs scripts/check-no-public-secrets-probes && { echo "no-public-secrets probe 가 위반을 못 잡음"; exit 1; } || echo "no-public-secrets probe OK (위반 포착)"
+      - name: Unit tests (verification-gate · done-when · merge-decision · evaluate)
+        run: node --test scripts/*.test.mjs
+      - name: gitleaks (secret scan)
+        run: |
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz -o /tmp/gl.tgz
+          tar -xzf /tmp/gl.tgz -C /tmp gitleaks
+          /tmp/gitleaks dir . -c .gitleaks.toml --redact --no-banner --exit-code 1
+
+  # ③ 검증 — 실제 MySQL 8 에 54개 e2e(@glowup/api). glowup 의 강한 ③.
+  # 참고: verify-glowup 의 Playwright 스모크는 아직 DRAFT(미실행)이라 CI 에 안 엮는다. 첫 실행 후 별도 PR 로.
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      db-test:
+        image: mysql:8.0
+        # setup-env.ts 가 기대하는 테스트 DB: name=glowup_crm_test, user=glowup, pw=glowup_pw.
+        # (docker-compose.yml·.env.example 의 로컬 전용 기본값과 동일 — 운영 자격증명 아님, 평문 시크릿 아님)
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: glowup_crm_test
+          MYSQL_USER: glowup
+          MYSQL_PASSWORD: glowup_pw
+        ports:
+          - "3308:3306" # setup-env.ts 의 TEST_DATABASE_PORT 기본값 3308 에 맞춰 호스트 포트 매핑
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+    env:
+      # e2e 는 setup-env.ts 를 통해 접속한다(DATABASE_PORT←TEST_DATABASE_PORT, DATABASE_NAME←TEST_DATABASE_NAME).
+      # synchronize/dropSchema=true 는 setup-env.ts 가 강제하므로 마이그레이션 불필요.
+      DATABASE_HOST: 127.0.0.1
+      TEST_DATABASE_PORT: "3308"
+      TEST_DATABASE_NAME: glowup_crm_test
+      DATABASE_USER: glowup
+      DATABASE_PASSWORD: glowup_pw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: e2e (@glowup/api, 실제 MySQL)
+        run: pnpm --filter @glowup/api test:e2e
