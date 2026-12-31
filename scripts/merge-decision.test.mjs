@@ -32,7 +32,19 @@ test('실패한 체크가 있으면 merge false', () => {
 test("risk 'high' 면 merge false(사람 승인 필요)", () => {
   const r = mergeDecision({ requiredChecks: [pass], repro: 'pass', verdict: goodVerdict, risk: 'high' });
   assert.equal(r.merge, false);
-  assert.match(r.reasons.join(' '), /high-risk/);
+  assert.match(r.reasons.join(' '), /risk not 'normal'/);
+});
+
+test('risk 누락이면 merge false(fail-closed)', () => {
+  const r = mergeDecision({ requiredChecks: [pass], repro: 'pass', verdict: goodVerdict });
+  assert.equal(r.merge, false);
+  assert.match(r.reasons.join(' '), /risk not 'normal'/);
+});
+
+test('risk 미지값이면 merge false(fail-closed)', () => {
+  const r = mergeDecision({ requiredChecks: [pass], repro: 'pass', verdict: goodVerdict, risk: 'weird' });
+  assert.equal(r.merge, false);
+  assert.match(r.reasons.join(' '), /risk not 'normal'/);
 });
 
 test('patch_correct 가 문자열 "false" 면 merge false(엄격 boolean)', () => {

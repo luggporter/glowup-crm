@@ -26,6 +26,12 @@ test('알 수 없는 키는 무효', () => {
   assert.match(r.errors.join(' '), /알 수 없는 조건/);
 });
 
+test('상속 프로토타입 키(constructor)는 무효(own-property만 인정)', () => {
+  const r = validateDoneWhen([{ constructor: 'x' }]);
+  assert.equal(r.valid, false);
+  assert.match(r.errors.join(' '), /알 수 없는 조건/);
+});
+
 test('suite 값이 잘못되면 무효', () => {
   const r = validateDoneWhen([{ suite: 'sometimes' }]);
   assert.equal(r.valid, false);

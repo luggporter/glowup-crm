@@ -29,3 +29,9 @@ test('트레일러가 아예 없으면 실패', () => {
   assert.equal(r.ok, false);
   assert.match(r.reason, /트레일러가 없음/);
 });
+
+test('구분자뿐인 Verified-By(쉼표만)는 실패', () => {
+  const r = checkTrailer('feat: x\n\nVerified-By: ,');
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /실제 마커가 없음/);
+});

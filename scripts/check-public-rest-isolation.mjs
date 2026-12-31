@@ -11,10 +11,16 @@ import path from 'node:path';
 
 const SELF = 'check-public-rest-isolation';
 const PROBES = '-probes/';
-// 완전한 import 선언을 통째로 매칭한다(여러 줄 포맷 포함). [\s\S]*? 로 import 키워드와
-// from-절이 다른 줄에 있어도(formatter 가 감싼 경우) 하나의 선언으로 잡는다.
-const IMPORT = /\bimport\b[\s\S]*?\bfrom\s*['"]([^'"]+)['"]/g;
-const BANNED = [/\.\.\/admin(\/|'|")/, /auth\/gql-auth\.guard/];
+// 모든 import 형태에서 모듈 지정자를 뽑는다: static(`import … from '…'`, 여러 줄 포함),
+// dynamic(`import('…')`), side-effect(`import '…'`). [\s\S]*? 로 formatter 가 감싼 다줄도 한 선언으로 잡는다.
+const SPEC = [
+  /\bimport\b[\s\S]*?\bfrom\s*['"]([^'"]+)['"]/g, // static
+  /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/g, // dynamic
+  /\bimport\s+['"]([^'"]+)['"]/g, // side-effect
+];
+// 지정자 매칭: relative(`../admin`)든 baseUrl(`src/admin/…`)든 admin/auth 가드 접근을 다 잡는다.
+// (^|/)admin/ : 경로 중간/선두의 admin 디렉터리.  /admin$ : admin 으로 끝나는 지정자.
+const BANNED = [/(^|\/)admin\//, /\/admin$/, /auth\/gql-auth\.guard/];
 const BANNED_SYMBOL = /\b(GqlAuthGuard|CurrentOperator)\b/;
 
 function walk(dir) {
@@ -46,13 +52,14 @@ for (const f of files) {
   } catch {
     continue;
   }
-  for (const m of txt.matchAll(IMPORT)) {
-    const decl = m[0]; // 선언 전체(여러 줄 가능) — 심볼 검사용
-    const spec = m[1];
-    if (BANNED.some((re) => re.test(`${spec}'`)) || BANNED_SYMBOL.test(decl)) {
-      violations.push(`${f}: ${spec}`);
+  for (const rx of SPEC) {
+    for (const m of txt.matchAll(rx)) {
+      const spec = m[1];
+      if (BANNED.some((re) => re.test(spec)))
+        violations.push(`${f}: ${spec}`);
     }
   }
+  if (BANNED_SYMBOL.test(txt)) violations.push(`${f}: (symbol) admin/auth`);
 }
 
 if (violations.length) {

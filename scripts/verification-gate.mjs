@@ -28,6 +28,8 @@ export function checkTrailer(message) {
     if (verifiedBy === '')
       return { ok: false, reason: 'Verified-By 가 비어 있음' };
     const tokens = verifiedBy.split(/[,\s]+/).filter(Boolean);
+    if (tokens.length === 0) // 'Verified-By: ,' 등 구분자뿐 → 실제 마커 없음
+      return { ok: false, reason: 'Verified-By 에 실제 마커가 없음' };
     const bad = tokens.filter((t) => !MARKERS.has(t));
     if (bad.length)
       return {

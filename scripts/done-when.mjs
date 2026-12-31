@@ -34,7 +34,8 @@ export function validateDoneWhen(arr) {
       return;
     }
     const k = keys[0];
-    if (!(k in VARIANTS)) {
+    // own-property 로만 확인: in 은 Object.prototype 상속 키(constructor 등)까지 통과시킨다.
+    if (!Object.prototype.hasOwnProperty.call(VARIANTS, k)) {
       errors.push(`[${idx}] 알 수 없는 조건 '${k}'`);
       return;
     }

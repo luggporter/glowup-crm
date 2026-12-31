@@ -52,6 +52,7 @@ async function main() {
   // --- doctor: ready 헬스체크만(read-only) ---
   if (doctorOnly) {
     const ctx = await browser.newContext();
+    await installOfflineRouting(ctx);
     const page = await ctx.newPage();
     const ready = await waitReady(page, BASE, (m) => rpt(`  doctor: ${m}`));
     await browser.close();
@@ -63,6 +64,7 @@ async function main() {
   // 서버가 끝내 안 뜨면 UI 회귀가 아니라 "기동 타임아웃"으로 구별해 보고(exit 2).
   {
     const ctx = await browser.newContext();
+    await installOfflineRouting(ctx);
     const page = await ctx.newPage();
     const ready = await waitReady(page, BASE, (m) => rpt(`  ready: ${m}`));
     await ctx.close();

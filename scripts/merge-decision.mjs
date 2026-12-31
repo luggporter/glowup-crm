@@ -54,10 +54,10 @@ export function mergeDecision(input) {
       reasons.push(`evaluator did not read ${v.unread.join(', ')}`);
   }
 
-  // 4) 고위험(money/auth/secrets): risk 는 올릴 수만 있고, 높으면 항상 사람 대기
-  if (i.risk === 'high')
+  // 4) risk 는 정확히 'normal' 이어야 통과. 'high'·누락·미지값은 전부 보류(fail-closed).
+  if (i.risk !== 'normal')
     reasons.push(
-      'high-risk change (money/auth/secrets): human approval required',
+      `risk not 'normal' (${i.risk ?? 'missing'}): human approval required`,
     );
 
   return { merge: reasons.length === 0, reasons };
