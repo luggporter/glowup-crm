@@ -16,9 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10 # package.json 의 packageManager pnpm@10.33.2 와 동일 major
+      - uses: pnpm/action-setup@v4 # 버전은 package.json 의 packageManager(pnpm@10.33.2) 에서 읽는다
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -75,8 +73,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
