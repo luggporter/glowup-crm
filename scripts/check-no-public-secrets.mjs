@@ -40,8 +40,9 @@ const allow = allowSet();
 // probe 모드: 주어진 폴더를 전부 스캔(픽스처 포함). repo 모드: 추적 파일에서 규칙 스크립트/allowlist/probe 폴더 제외.
 const files = probeDir
   ? walk(probeDir)
-  : execSync('git ls-files', { encoding: 'utf8' })
-      .split('\n')
+  : // -z: NUL 구분 → 한글 등 비-ASCII 경로를 git 이 따옴표로 감싸 버리지 않게(필터에서 조용히 누락 방지)
+    execSync('git ls-files -z', { encoding: 'utf8' })
+      .split('\0')
       .filter(
         (f) => f && EXT.test(f) && !f.includes(SELF) && !f.includes(PROBES),
       );

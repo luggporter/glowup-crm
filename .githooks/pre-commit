@@ -6,6 +6,10 @@
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
 
+# 0) codegen (fresh checkout 에서 src/gql·.next/types 가 없으면 tsc 가 깨진다 — 타입체크 선행)
+echo "▶ codegen"
+pnpm run codegen:all || { echo "❌ codegen 실패 — 위 출력 확인"; exit 1; }
+
 # 1) 타입 전체 (워크스페이스 tsc --noEmit)
 echo "▶ type-check"
 pnpm -r exec tsc --noEmit || { echo "❌ 타입 에러 — 고치고 다시 커밋"; exit 1; }

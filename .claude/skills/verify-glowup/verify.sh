@@ -5,7 +5,7 @@
 #   ./.claude/skills/verify-glowup/verify.sh            # build + start + journey 구동
 #   ./.claude/skills/verify-glowup/verify.sh doctor     # ready 헬스체크만(read-only)
 #
-# ⚠️ DRAFT: 최초 실행 전까지 초안이다(포테토 원칙: 실행 안 한 스킬은 산출물 아님).
+# 실행 검증됨(2026-12-31 첫 실행 PASS: login 스모크 desktop·mobile). 산출물(초안 아님).
 #    오프라인 샌드박스에서 작성됨 — 첫 실행에서 포트/셀렉터/빌드 이슈를 잡아 deliverable 로 만든다.
 #
 # 오프라인 보장: env -i 로 환경 스크럽 + NEXT_PUBLIC_API_ORIGIN 을 도달불가 더미(127.0.0.1:1)로 주입.
@@ -32,7 +32,11 @@ dummy_env() {
 }
 
 SERVER_PID=""
-cleanup() { [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null; }   # 자기가 띄운 PID 만
+# 프로세스 그룹째 정리(pnpm → next → node 자식까지). 음수 PID = 그 그룹 전체에 시그널.
+cleanup() {
+  [ -n "$SERVER_PID" ] || return 0
+  kill -- "-$SERVER_PID" 2>/dev/null || kill "$SERVER_PID" 2>/dev/null
+}
 trap cleanup EXIT
 
 # --- 빌드 (이미 .next 있으면 재사용하려면 SKIP_BUILD=1) ---
@@ -41,8 +45,16 @@ if [ "${SKIP_BUILD:-0}" != "1" ]; then
 fi
 
 # --- 기동 ---
-echo "▶ next start -p $PORT"; dummy_env pnpm --filter @glowup/admin start -p "$PORT" > "$OUT/server.log" 2>&1 &
+# set -m: 백그라운드 잡을 독립 프로세스 그룹에 둔다 → $! 가 그룹 리더 PID → cleanup 의 kill -- -PID 가
+# pnpm·next·node 자식까지 한 번에 정리(orphan 서버 방지). env 를 인라인으로 둬서 $! 가 실제 서버 프로세스.
+set -m
+env -i PATH="$PATH" HOME="$HOME" NODE_ENV=production \
+  NEXT_TELEMETRY_DISABLED=1 \
+  NEXT_PUBLIC_API_ORIGIN="http://127.0.0.1:1" \
+  pnpm --filter @glowup/admin start -p "$PORT" > "$OUT/server.log" 2>&1 &
 SERVER_PID=$!
+set +m
+echo "▶ next start -p $PORT (pid $SERVER_PID)"
 
 if [ "$MODE" = "doctor" ]; then
   node "$SKILL_DIR/check.mjs" --doctor "$BASE" "$OUT"; exit $?

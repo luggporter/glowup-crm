@@ -45,10 +45,12 @@ export async function evaluate({
     };
   }
 
-  // 실호출: Codex CLI 로 심판(작성이 Claude 였으니 평가는 Codex).
-  // TODO(승인 후): codex 실행 바이너리/플래그 확정. 아래는 예시 골격.
+  // 실호출: 검증된 judgeModel 로 심판(assertJudgeDiffers 가 통과시킨 바로 그 모델 — 하드코딩 금지).
+  // judge=codex → 비대화형 `codex exec -`(프롬프트는 stdin). 다른 judge 는 미지원으로 거부.
+  if (judgeModel !== 'codex')
+    throw new Error(`지원하지 않는 judgeModel: ${judgeModel} (codex 만 구현됨)`);
   const { execSync } = await import('node:child_process');
-  const out = execSync(`codex exec --model gpt-5 -`, {
+  const out = execSync('codex exec -', {
     input: EVAL_PROMPT(diff, doneWhen),
     encoding: 'utf8',
   });

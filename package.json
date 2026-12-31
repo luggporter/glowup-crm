@@ -12,6 +12,7 @@
     "dev:admin": "pnpm --filter @glowup/admin dev",
     "build": "pnpm -r run build",
     "test": "pnpm --filter @glowup/api test:e2e",
+    "codegen:all": "pnpm --filter @glowup/admin codegen && pnpm --filter @glowup/admin exec next typegen",
     "type-check": "pnpm -r exec tsc --noEmit",
     "lint:check": "pnpm --filter @glowup/api exec eslint \"src/**/*.ts\" \"test/**/*.ts\" && pnpm --filter @glowup/admin run lint",
     "gate": "bash scripts/gate.sh",
@@ -20,6 +21,7 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "typescript": "^5.6.2"
   }
 }

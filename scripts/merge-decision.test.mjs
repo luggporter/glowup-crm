@@ -35,6 +35,28 @@ test("risk 'high' 면 merge false(사람 승인 필요)", () => {
   assert.match(r.reasons.join(' '), /high-risk/);
 });
 
+test('patch_correct 가 문자열 "false" 면 merge false(엄격 boolean)', () => {
+  const r = mergeDecision({
+    requiredChecks: [pass],
+    repro: 'pass',
+    verdict: { patch_correct: 'false', test_correct: true, confidence: 'high' },
+    risk: 'normal',
+  });
+  assert.equal(r.merge, false);
+  assert.match(r.reasons.join(' '), /patch_correct not a boolean/);
+});
+
+test('verdict 필드가 비-boolean(숫자)이면 merge false', () => {
+  const r = mergeDecision({
+    requiredChecks: [pass],
+    repro: 'pass',
+    verdict: { patch_correct: true, test_correct: 1, confidence: 'high' },
+    risk: 'normal',
+  });
+  assert.equal(r.merge, false);
+  assert.match(r.reasons.join(' '), /test_correct not a boolean/);
+});
+
 test('전부 초록 + high-confidence verdict + repro pass + normal risk 면 merge true', () => {
   const r = mergeDecision({ requiredChecks: [pass], repro: 'pass', verdict: goodVerdict, risk: 'normal' });
   assert.equal(r.merge, true);

@@ -1,8 +1,8 @@
 // verify-glowup Playwright 드라이버 (③ 런타임 검증).
 // 호출: node check.mjs [--doctor] <baseUrl> <outDir>   (verify.sh 가 호출)
 //
-// ⚠️ DRAFT: 오프라인 샌드박스에서 작성 — 미실행. 첫 실행에서 셀렉터/ready 신호를 확정해 deliverable 로.
-//    @playwright/test 의존은 아직 설치 안 함(초안). 첫 실행 환경에서 추가한다.
+// 실행 검증됨(2026-12-31 첫 실행: login 스모크 desktop·mobile PASS, status 200 + 폼 컨트롤, 증거 .verify-out/).
+//    @playwright/test 는 루트 devDep.
 //
 // 오프라인 격리: 외부 호스트는 전부 가로채 abort(아무것도 안 나감). 로컬 next 서버(127.0.0.1)만 통과.
 // 증거는 <out>/<journey>-<ts>/ 에.
@@ -59,8 +59,21 @@ async function main() {
     console.log('doctor OK (ready)'); process.exit(0);
   }
 
-  // --- journey: 최소 스모크(login 페이지가 뜨고 에러 없음) ---
-  // TODO(첫 실행): 아래 ready 경로/assert 를 실제 glowup-crm admin 화면에 맞게 확정.
+  // --- 서버 ready 대기 (정상 모드도 doctor 와 동일하게 선대기) ---
+  // 서버가 끝내 안 뜨면 UI 회귀가 아니라 "기동 타임아웃"으로 구별해 보고(exit 2).
+  {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const ready = await waitReady(page, BASE, (m) => rpt(`  ready: ${m}`));
+    await ctx.close();
+    if (!ready) {
+      await browser.close();
+      console.log('BLOCKED: 서버가 ready 되지 않음(STARTUP_TIMEOUT, UI 회귀 아님)');
+      process.exit(2);
+    }
+  }
+
+  // --- journey: 최소 스모크(login 페이지가 뜨고 로그인 폼 컨트롤이 실제로 보임) ---
   for (const vp of VIEWPORTS) {
     const dir = path.join(OUT, `login-${vp.name}-${process.pid}`);
     fs.mkdirSync(dir, { recursive: true });
@@ -76,13 +89,25 @@ async function main() {
       const res = await page.goto(BASE + ROUTE, { waitUntil: 'networkidle', timeout: 30000 });
       await page.screenshot({ path: path.join(dir, '01-loaded.png'), fullPage: true });
       const status = res ? res.status() : 0;
+      const ok = res ? res.ok() : false; // status < 400 (404 거부)
       const bodyText = (await page.locator('body').innerText().catch(() => '')) || '';
       const hasError = /Application error|Unhandled Runtime Error|500/.test(bodyText);
-      const hasContent = bodyText.trim().length > 20;
-      if (status >= 500) { rpt(`  ❌ FAIL status ${status}`); fail++; }
+      // login 화면의 안정적 컨트롤: 이메일 입력칸 + 제출 버튼(apps/admin/app/login/page.tsx).
+      const emailVisible = await page
+        .locator('input[type="email"]')
+        .first()
+        .isVisible()
+        .catch(() => false);
+      const submitVisible = await page
+        .locator('button[type="submit"]')
+        .first()
+        .isVisible()
+        .catch(() => false);
+      const hasLoginControl = emailVisible && submitVisible;
+      if (!ok) { rpt(`  ❌ FAIL status ${status} (status>=400, 404 포함)`); fail++; }
       else if (hasError) { rpt('  ❌ FAIL "Application error" 감지'); fail++; }
-      else if (!hasContent) { rpt('  ❌ FAIL 화면 비어 있음(렌더 안 됨)'); fail++; }
-      else rpt(`  ✅ PASS (status ${status}, 콘텐츠 렌더됨)`);
+      else if (!hasLoginControl) { rpt(`  ❌ FAIL 로그인 폼 컨트롤 없음(email=${emailVisible} submit=${submitVisible})`); fail++; }
+      else rpt(`  ✅ PASS (status ${status}, 로그인 폼 컨트롤 보임)`);
     } catch (e) {
       rpt(`  ❌ FAIL 예외: ${e.message}`); fail++;
       await page.screenshot({ path: path.join(dir, 'error.png'), fullPage: true }).catch(() => {});

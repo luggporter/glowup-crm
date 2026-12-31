@@ -7,7 +7,7 @@ description: glowup-crm 관리자 대시보드(Next.js admin) 변경을 실제 C
 
 실행 중인 glowup-crm admin 을 사용자처럼 구동해 작동을 증명한다. 외부 API(관리자 GraphQL)는 도달불가 더미 URL 로 묶어 **시크릿 0, 프로덕션 무접촉**으로 돈다. 보고는 PASS/FAIL/BLOCKED + 원인.
 
-> ⚠️ **상태: DRAFT.** 오프라인 샌드박스에서 작성돼 **아직 실행 안 됨**(이 환경엔 DB·Playwright 없음). 포테토 원칙 "실행 안 한 스킬은 초안이지 산출물 아님"에 따라, 네트워크·브라우저 가능한 환경의 **첫 실행이 이걸 deliverable 로 만든다.** 첫 실행에서 확정할 것: ①login ready 신호/셀렉터 ②build 가 오프라인 더미 env 로 성공하는지 ③journey assert. `@playwright/test` 의존도 그때 추가한다(지금은 미설치·미실행).
+> ✅ **상태: 실행 검증됨(2026-12-31).** 첫 실행에서 login 스모크가 desktop(1440×900)·mobile(390×844) 양쪽 PASS — `res.ok()`(404 거부) + `input[type=email]`·`button[type=submit]` visible 확인, 증거 `.verify-out/`(PNG·report.txt·server.log·revision.txt·files.sha256). 오프라인 격리(외부 전부 abort, 127.0.0.1 로컬만 통과)로 프로덕션 무접촉. `@playwright/test`는 루트 devDep(브라우저는 `pnpm --filter @glowup/admin exec playwright install chromium`).
 
 ## Launch
 

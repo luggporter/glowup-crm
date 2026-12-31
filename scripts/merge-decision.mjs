@@ -35,8 +35,19 @@ export function mergeDecision(input) {
   if (!v) {
     reasons.push('no evaluator verdict (fail-closed)');
   } else {
-    if (!v.patch_correct) reasons.push('evaluator did not approve the patch');
-    if (!v.test_correct) reasons.push('evaluator doubts the test');
+    // 엄격 boolean: 문자열 "false"(truthy)·숫자·누락 전부 승인 아님으로 처리(타입 혼입 = fail-closed).
+    if (v.patch_correct !== true)
+      reasons.push(
+        typeof v.patch_correct === 'boolean'
+          ? 'evaluator did not approve the patch'
+          : `patch_correct not a boolean: ${JSON.stringify(v.patch_correct)}`,
+      );
+    if (v.test_correct !== true)
+      reasons.push(
+        typeof v.test_correct === 'boolean'
+          ? 'evaluator doubts the test'
+          : `test_correct not a boolean: ${JSON.stringify(v.test_correct)}`,
+      );
     if (v.confidence !== 'high')
       reasons.push(`evaluator confidence ${v.confidence ?? 'unknown'}`);
     if (Array.isArray(v.unread) && v.unread.length)

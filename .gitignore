@@ -10,5 +10,6 @@ coverage/
 
 .bkit/
 .vscode/
+.verify-out/
 
 apps/admin/src/gql/

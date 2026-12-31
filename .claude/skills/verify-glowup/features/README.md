@@ -3,7 +3,7 @@
 각 기능: 무엇 / 어떻게 도달 / 어떻게 drive / 관찰 가능한 end state(이게 증명이다).
 journey 는 이 맵의 진입점을 타야 한다. 앱이 바뀌면 이 맵과 `check.mjs` 를 같은 PR 에서 갱신.
 
-## login (현재 journey — 최소 스모크, DRAFT)
+## login (현재 journey — 최소 스모크, 실행 검증됨)
 - **무엇**: 관리자 로그인 화면. 인증·백엔드 없이 뜨는 가장 작은 공개 경로.
 - **도달**: `/login` (apps/admin/app/login/page.tsx — 'use client' 페이지. 폼 제출 전까지 API 무접촉).
 - **drive**: `page.goto('/login')`, 1440·390 두 뷰포트.

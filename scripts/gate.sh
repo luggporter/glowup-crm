@@ -16,6 +16,10 @@ step() { printf '\n▶ %s\n' "$1"; }
 ok()   { echo "  ✅ $1"; pass=$((pass+1)); }
 bad()  { echo "  ❌ $1"; fail=$((fail+1)); }
 
+# ② codegen (타입체크 선행 — fresh checkout 에서 src/gql·.next/types 가 없으면 tsc 가 깨진다)
+step "codegen (admin gql + Next 라우트 타입)"
+if pnpm run codegen:all; then ok "codegen 완료"; else bad "codegen 실패 — 위 출력 확인"; fi
+
 # ② type-check (블로킹) — 워크스페이스 전체 tsc --noEmit
 step "type-check (tsc --noEmit)"
 if pnpm -r exec tsc --noEmit; then ok "타입 통과"; else bad "타입 에러 — 위 출력의 파일을 고쳐라"; fi
