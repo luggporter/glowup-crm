@@ -1,11 +1,11 @@
 name: CI (verification system)
 
-# 역피라미드 ②③ 품질 게이트. 통합 브랜치 verify-system 에서만 돈다(develop/main 아님).
-# 로컬 pre-commit·gate.sh 가 1차, 이게 서버 측 우회 불가 백업 그물.
+# 역피라미드 ②③ 품질 게이트. 통합 브랜치 develop push + 모든 PR 에서 돈다(main 직접 push 아님).
+# 흐름: feature → develop(PR·CI) → main 은 사람이 머지. 로컬 pre-commit·gate.sh 가 1차, 이게 서버 측 백업 그물.
 on:
   pull_request:
   push:
-    branches: [verify-system]
+    branches: [develop]
 
 permissions:
   contents: read
