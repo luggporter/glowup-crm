@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# PR4 — 커밋 메시지에 Verified-By 트레일러 강제(기본 observe = 경고만).
+# enforce 로 올리려면: export VERIFY_GATE_MODE=enforce
+node scripts/verification-gate.mjs "$1"

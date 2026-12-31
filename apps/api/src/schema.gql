@@ -1,0 +1,224 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuditLog {
+  action: String!
+  createdAt: DateTime!
+  id: ID!
+  metaJson: String
+  targetId: String
+  targetType: String
+}
+
+type Campaign {
+  createdAt: DateTime!
+  id: ID!
+  isFavorite: Boolean!
+  name: String!
+  status: CampaignStatus!
+  templateId: ID
+}
+
+type CampaignStats {
+  byChannel: [ChannelStat!]!
+  campaignId: ID!
+  conversionRate: Float!
+  submissions: Int!
+  visitors: Int!
+  visits: Int!
+}
+
+enum CampaignStatus {
+  closed
+  draft
+  live
+}
+
+enum Channel {
+  direct
+  instagram
+  threads
+  x
+  youtube
+}
+
+type ChannelStat {
+  channel: Channel!
+  conversionRate: Float!
+  submissions: Int!
+  visitors: Int!
+  visits: Int!
+}
+
+input CreateCampaignInput {
+  name: String!
+  templateId: ID
+}
+
+input CreateCreatorInput {
+  name: String!
+}
+
+input CreateCreatorLinkInput {
+  campaignId: ID!
+  channel: Channel!
+  creatorId: ID!
+}
+
+input CreateFormInput {
+  campaignId: ID!
+  fields: [FormFieldInput!]!
+  publicSlug: String
+}
+
+input CreateTemplateInput {
+  name: String!
+  rawHtml: String!
+}
+
+type Creator {
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+}
+
+type CreatorStat {
+  conversionRate: Float!
+  creatorId: ID
+  creatorName: String!
+  submissions: Int!
+  visitors: Int!
+  visits: Int!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type DistributionLink {
+  campaignId: ID!
+  channel: Channel!
+  createdAt: DateTime!
+  creatorId: ID
+  creatorName: String
+  id: ID!
+  token: String!
+  url: String!
+}
+
+type Form {
+  campaignId: ID!
+  createdAt: DateTime!
+  fields: [FormField!]!
+  id: ID!
+  publicSlug: String!
+}
+
+type FormField {
+  key: String!
+  label: String!
+  required: Boolean!
+  type: String!
+}
+
+input FormFieldInput {
+  key: String!
+  label: String!
+  required: Boolean!
+  type: String!
+}
+
+type HtmlTemplate {
+  createdAt: DateTime!
+  id: ID!
+  name: String!
+  rawHtml: String!
+  safeHtml: String!
+}
+
+type LeadContact {
+  email: String
+  id: ID!
+  name: String
+  payloadJson: String!
+  phone: String
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  createCampaign(input: CreateCampaignInput!): Campaign!
+  createCreator(input: CreateCreatorInput!): Creator!
+  createCreatorLink(input: CreateCreatorLinkInput!): DistributionLink!
+  createForm(input: CreateFormInput!): Form!
+  createTemplate(input: CreateTemplateInput!): HtmlTemplate!
+  deleteCreator(id: ID!): Boolean!
+  generateLinks(campaignId: ID!): [DistributionLink!]!
+  login(input: LoginInput!): Operator!
+  logout: Boolean!
+  register(input: RegisterInput!): Operator!
+  setCampaignTemplate(input: SetCampaignTemplateInput!): Campaign!
+  toggleCampaignFavorite(campaignId: ID!): Campaign!
+  updateCampaignStatus(input: UpdateCampaignStatusInput!): Campaign!
+  updateCreator(input: UpdateCreatorInput!): Creator!
+}
+
+type Operator {
+  createdAt: DateTime
+  email: String!
+  id: ID!
+}
+
+type Query {
+  auditLogs: [AuditLog!]!
+  campaign(id: ID!): Campaign!
+  campaignStats(campaignId: ID!): CampaignStats!
+  campaigns: [Campaign!]!
+  creatorStats(campaignId: ID!): [CreatorStat!]!
+  creators: [Creator!]!
+  exportLeadsCsv(campaignId: ID!): String!
+  extractFormFields(rawHtml: String!): [FormField!]!
+  form(campaignId: ID!): Form!
+  leadContact(submissionId: ID!): LeadContact!
+  links(campaignId: ID!): [DistributionLink!]!
+  me: Operator!
+  submissions(campaignId: ID!): [Submission!]!
+  templates: [HtmlTemplate!]!
+}
+
+input RegisterInput {
+  email: String!
+  password: String!
+}
+
+input SetCampaignTemplateInput {
+  campaignId: ID!
+  name: String!
+  rawHtml: String!
+}
+
+type Submission {
+  campaignId: ID!
+  channel: Channel!
+  createdAt: DateTime!
+  email: String
+  id: ID!
+  name: String
+  phone: String
+  visitorId: String!
+}
+
+input UpdateCampaignStatusInput {
+  id: ID!
+  status: CampaignStatus!
+}
+
+input UpdateCreatorInput {
+  id: ID!
+  name: String!
+}

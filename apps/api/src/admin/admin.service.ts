@@ -183,26 +183,35 @@ export class AdminService {
 
   async createCreator(operatorId: string, name: string): Promise<CreatorModel> {
     name = name.trim();
-    if (!name) throw new BadRequestException('크리에이터 이름을 입력해 주세요.');
+    if (!name)
+      throw new BadRequestException('크리에이터 이름을 입력해 주세요.');
     const creator = this.creators.create({ operatorId, name });
     const saved = await this.creators.save(creator);
     return { id: saved.id, name: saved.name, createdAt: saved.createdAt };
   }
 
-  async updateCreator(operatorId: string, id: string, name: string): Promise<CreatorModel> {
+  async updateCreator(
+    operatorId: string,
+    id: string,
+    name: string,
+  ): Promise<CreatorModel> {
     const creator = await this.getCreator(operatorId, id);
     creator.name = name.trim();
-    if (!creator.name) throw new BadRequestException('크리에이터 이름을 입력해 주세요.');
+    if (!creator.name)
+      throw new BadRequestException('크리에이터 이름을 입력해 주세요.');
     return this.creators.save(creator);
   }
 
   async deleteCreator(operatorId: string, id: string): Promise<boolean> {
     await this.getCreator(operatorId, id);
-    const result = await this.creators.query(
+    const result = (await this.creators.query(
       'DELETE FROM creators WHERE id = ? AND operator_id = ? AND NOT EXISTS (SELECT 1 FROM distribution_links WHERE creator_id = ?)',
       [id, operatorId, id],
-    ) as { affectedRows: number };
-    if (!result.affectedRows) throw new ConflictException('캠페인 링크에 연결된 크리에이터는 삭제할 수 없습니다.');
+    )) as { affectedRows: number };
+    if (!result.affectedRows)
+      throw new ConflictException(
+        '캠페인 링크에 연결된 크리에이터는 삭제할 수 없습니다.',
+      );
     return true;
   }
 

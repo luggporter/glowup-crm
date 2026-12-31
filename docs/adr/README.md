@@ -19,3 +19,4 @@
 | [0013](0013-bot-visit-exclusion.md) | 봇 방문 성과 집계 제외 | 채택 |
 | [0015](0015-lead-csv-export.md) | 리드 CSV 내보내기(일괄 복호화 + 감사) | 채택 |
 | [0016](0016-html-form-field-extraction.md) | 등록 HTML에서 신청 폼 필드 추출 | 채택 |
+| [0017](0017-inverse-pyramid-verification.md) | 역피라미드 검증 시스템(AI 슬롭을 구조적으로 차단) | 채택 |
