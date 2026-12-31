@@ -23,6 +23,8 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
+      - name: Codegen (admin — 커밋된 schema.gql 에서 src/gql 생성)
+        run: pnpm --filter @glowup/admin codegen
       - name: Type check
         run: pnpm run type-check
       - name: Lint
@@ -45,31 +47,6 @@ jobs:
   # 참고: verify-glowup 의 Playwright 스모크는 아직 DRAFT(미실행)이라 CI 에 안 엮는다. 첫 실행 후 별도 PR 로.
   verify:
     runs-on: ubuntu-latest
-    services:
-      db-test:
-        image: mysql:8.0
-        # setup-env.ts 가 기대하는 테스트 DB: name=glowup_crm_test, user=glowup, pw=glowup_pw.
-        # (docker-compose.yml·.env.example 의 로컬 전용 기본값과 동일 — 운영 자격증명 아님, 평문 시크릿 아님)
-        env:
-          MYSQL_ROOT_PASSWORD: root
-          MYSQL_DATABASE: glowup_crm_test
-          MYSQL_USER: glowup
-          MYSQL_PASSWORD: glowup_pw
-        ports:
-          - "3308:3306" # setup-env.ts 의 TEST_DATABASE_PORT 기본값 3308 에 맞춰 호스트 포트 매핑
-        options: >-
-          --health-cmd="mysqladmin ping -h localhost -proot"
-          --health-interval=5s
-          --health-timeout=3s
-          --health-retries=20
-    env:
-      # e2e 는 setup-env.ts 를 통해 접속한다(DATABASE_PORT←TEST_DATABASE_PORT, DATABASE_NAME←TEST_DATABASE_NAME).
-      # synchronize/dropSchema=true 는 setup-env.ts 가 강제하므로 마이그레이션 불필요.
-      DATABASE_HOST: 127.0.0.1
-      TEST_DATABASE_PORT: "3308"
-      TEST_DATABASE_NAME: glowup_crm_test
-      DATABASE_USER: glowup
-      DATABASE_PASSWORD: glowup_pw
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -79,5 +56,9 @@ jobs:
           cache: pnpm
       - name: Install
         run: pnpm install --frozen-lockfile
+      # 서비스 컨테이너 대신 프로젝트 docker-compose 사용 — 로컬과 동일 auth(mysql_native_password)·포트·계정.
+      # setup-env.ts 기본값(3308·glowup_crm_test·glowup/glowup_pw)이 compose 와 일치해 추가 env 불필요.
+      - name: DB 기동 + health 대기 (db-test)
+        run: docker compose up -d --wait db-test
       - name: e2e (@glowup/api, 실제 MySQL)
         run: pnpm --filter @glowup/api test:e2e

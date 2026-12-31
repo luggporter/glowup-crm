@@ -11,5 +11,4 @@ coverage/
 .bkit/
 .vscode/
 
-apps/api/src/schema.gql
 apps/admin/src/gql/
